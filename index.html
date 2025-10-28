@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BodyAlchemy Pro - Digital Enhancement Suite</title>
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.globe.min.js"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex">
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-gray-800 border-r border-gray-700 flex flex-col h-screen sticky top-0">
+        <div class="p-6 border-b border-gray-700">
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-600 bg-clip-text text-transparent">
+                BodyAlchemy Pro
+            </h1>
+        </div>
+        
+        <nav class="flex-1 px-4 py-8 space-y-2">
+            <a href="#" class="nav-item active w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left hover:bg-gray-700 transition-colors">
+                <i data-feather="grid" class="w-5 h-5"></i>
+                <span>All Tools</span>
+            </a>
+        </nav>
+        
+        <div class="p-4 border-t border-gray-700">
+            <div class="bg-purple-900 bg-opacity-50 p-4 rounded-lg">
+                <p class="text-sm text-gray-300">ðŸ’¡ Pro Tip: Use Chat Edit for natural language commands!</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+        <!-- Top Bar -->
+        <header class="bg-gray-800 border-b border-gray-700 px-8 py-4 flex items-center justify-between">
+            <h2 class="text-2xl font-bold">BodyAlchemy Pro - All Tools</h2>
+            <div class="flex items-center space-x-4">
+                <!-- Undo/Redo Buttons -->
+                <div class="flex items-center space-x-2">
+                    <button id="undoBtn" onclick="undoAction()" class="bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1" title="Undo (Ctrl+Z)">
+                        <i data-feather="rotate-ccw" class="w-4 h-4"></i>
+                        <span class="text-xs">Undo</span>
+                    </button>
+                    <button id="redoBtn" onclick="redoAction()" class="bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1" title="Redo (Ctrl+Y)">
+                        <i data-feather="rotate-cw" class="w-4 h-4"></i>
+                        <span class="text-xs">Redo</span>
+                    </button>
+                </div>
+                
+                <!-- History Dropdown -->
+                <div class="relative">
+                    <button id="historyBtn" onclick="toggleHistoryDropdown()" class="bg-gray-700 hover:bg-gray-600 text-white px-3 py-2 rounded-lg transition-colors flex items-center space-x-1">
+                        <i data-feather="clock" class="w-4 h-4"></i>
+                        <span class="text-xs">History</span>
+                        <i data-feather="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                    <div id="historyDropdown" class="hidden absolute right-0 mt-2 w-64 bg-gray-700 rounded-lg shadow-lg z-50 max-h-96 overflow-y-auto border border-gray-600">
+                        <div class="p-2">
+                            <div id="historyList" class="text-sm text-gray-300">
+                                <div class="px-3 py-2 text-gray-400">No history yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <span class="text-gray-400 text-sm" id="statusText"></span>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 overflow-auto">
+            <!-- Upload Section -->
+            <section id="upload-section" class="section-content p-8 block">
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-gray-800 rounded-2xl p-12 border-2 border-dashed border-purple-500 hover:border-purple-400 transition-colors">
+                        <div class="flex flex-col items-center justify-center space-y-6">
+                            <i data-feather="upload-cloud" class="w-24 h-24 text-purple-400"></i>
+                            <div class="text-center">
+                                <h3 class="text-2xl font-semibold mb-2">Upload Your Image</h3>
+                                <p class="text-gray-400">Drag & drop or click to upload (max 10MB)</p>
+                            </div>
+                            <input type="file" id="imageUpload" class="hidden" accept="image/*" onchange="handleFileUpload()">
+                            <button onclick="document.getElementById('imageUpload').click()" 
+                                    class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg transition-colors font-semibold">
+                                Choose File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview -->
+                    <div class="mt-12">
+                        <h3 class="text-xl font-semibold mb-6">Preview</h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div class="bg-gray-800 rounded-xl p-6">
+                                <h4 class="text-lg font-semibold mb-4 flex items-center space-x-2">
+                                    <i data-feather="image" class="w-5 h-5"></i>
+                                    <span>Original</span>
+                                </h4>
+                                <div class="aspect-square bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden">
+                                    <img id="originalImage" class="hidden w-full h-full object-cover" src="" alt="Original" />
+                                    <i id="originalPlaceholder" data-feather="image" class="w-16 h-16 text-gray-500"></i>
+                                </div>
+                            </div>
+                            <div class="bg-gray-800 rounded-xl p-6">
+                                <h4 class="text-lg font-semibold mb-4 flex items-center space-x-2">
+                                    <i data-feather="star" class="w-5 h-5"></i>
+                                    <span>Processed</span>
+                                </h4>
+                                <div class="aspect-square bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden relative group">
+                                    <img id="processedImage" class="hidden w-full h-full object-cover" src="" alt="Processed" />
+                                    <i id="processedPlaceholder" data-feather="image" class="w-16 h-16 text-gray-500"></i>
+                                    
+                                    <!-- Inpainting Canvas Overlay -->
+                                    <canvas id="inpaintCanvas" class="hidden absolute inset-0 w-full h-full cursor-crosshair" style="display: none;"></canvas>
+                                </div>
+                                
+                                <!-- Inpainting Controls -->
+                                <div class="mt-4 space-y-3">
+                                    <div class="flex items-center space-x-2">
+                                        <button id="enableInpaintBtn" onclick="toggleInpaintMode()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors text-xs flex items-center space-x-1">
+                                            <i data-feather="edit-3" class="w-4 h-4"></i>
+                                            <span>Enable Paint Mode</span>
+                                        </button>
+                                        <button id="clearInpaintBtn" onclick="clearInpaintCanvas()" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-colors text-xs flex items-center space-x-1 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                            <i data-feather="trash-2" class="w-4 h-4"></i>
+                                            <span>Clear</span>
+                                        </button>
+                                        <button id="undoInpaintBtn" onclick="undoInpaintStroke()" class="bg-gray-600 hover:bg-gray-700 text-white px-3 py-2 rounded-lg transition-colors text-xs flex items-center space-x-1 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                                            <i data-feather="rotate-ccw" class="w-4 h-4"></i>
+                                            <span>Undo</span>
+                                        </button>
+                                    </div>
+                                    
+                                    <!-- Brush Controls -->
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="text-xs font-medium text-gray-300 block mb-1">Brush Size</label>
+                                            <input type="range" id="brushSize" min="5" max="100" value="20" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                            <div class="text-xs text-gray-400 mt-1" id="brushSizeDisplay">20px</div>
+                                        </div>
+                                        <div>
+                                            <label class="text-xs font-medium text-gray-300 block mb-1">Brush Mode</label>
+                                            <select id="brushMode" class="w-full bg-gray-600 text-white px-2 py-1 rounded text-xs border border-gray-500">
+                                                <option value="brush">Brush (Paint)</option>
+                                                <option value="eraser">Eraser</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Enhance Section -->
+            <section id="enhance-section" class="section-content p-8 block">
+                <div class="max-w-5xl mx-auto">
+                    <div class="bg-gray-800 rounded-xl p-8">
+                        <h3 class="text-xl font-semibold mb-8">Body Editor - Advanced Controls</h3>
+                        
+                        <div class="space-y-8">
+                            <!-- SIZE ENHANCEMENT SECTION -->
+                            <div class="bg-gray-700 rounded-lg p-6">
+                                <h4 class="text-lg font-semibold mb-6 flex items-center space-x-2">
+                                    <i data-feather="maximize-2" class="w-5 h-5 text-blue-400"></i>
+                                    <span>Size Enhancement</span>
+                                </h4>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <!-- Breast Size -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Breast Size</span>
+                                            <span id="breastValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="breastSize" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Hip Width -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Hip Width</span>
+                                            <span id="hipValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="hipWidth" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Waist Size -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Waist Size</span>
+                                            <span id="waistValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="waistSize" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Thighs Size -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Thighs/Legs</span>
+                                            <span id="thighsValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="thighsSize" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Arms Size -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Arms</span>
+                                            <span id="armsValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="armsSize" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Endowment Size -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Endowment Size</span>
+                                            <span id="endowmentValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="endowmentSize" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Overall Body Scale -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Overall Scale</span>
+                                            <span id="scaleValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="bodyScale" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- GENDER TRANSFORMATION SECTION -->
+                            <div class="bg-gray-700 rounded-lg p-6">
+                                <h4 class="text-lg font-semibold mb-6 flex items-center space-x-2">
+                                    <i data-feather="users" class="w-5 h-5 text-pink-400"></i>
+                                    <span>Gender Features</span>
+                                </h4>
+                                <div class="space-y-4">
+                                    <label class="block text-sm font-medium">
+                                        Feminine ←→ Masculine/Androgynous
+                                        <span id="genderValue" class="text-purple-400 ml-2">50 (Balanced)</span>
+                                    </label>
+                                    <input type="range" id="genderTransform" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    <div class="text-xs text-gray-400 grid grid-cols-3 gap-2 mt-2">
+                                        <span class="text-left">Feminine</span>
+                                        <span class="text-center">Balanced</span>
+                                        <span class="text-right">Masculine</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BEAUTIFY SECTION -->
+                            <div class="bg-gray-700 rounded-lg p-6">
+                                <h4 class="text-lg font-semibold mb-6 flex items-center space-x-2">
+                                    <i data-feather="star" class="w-5 h-5 text-yellow-400"></i>
+                                    <span>Beautify</span>
+                                </h4>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <!-- Skin Smoothing -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Skin Smoothing</span>
+                                            <span id="smoothingValue" class="text-purple-400">30</span>
+                                        </label>
+                                        <input type="range" id="skinSmoothing" min="0" max="100" value="30" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Skin Tone -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Skin Brightness</span>
+                                            <span id="skinBrightnessValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="skinBrightness" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Eye Enhancement -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Eye Enhancement</span>
+                                            <span id="eyeValue" class="text-purple-400">40</span>
+                                        </label>
+                                        <input type="range" id="eyeEnhance" min="0" max="100" value="40" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Lip Color -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Lip Enhancement</span>
+                                            <span id="lipValue" class="text-purple-400">40</span>
+                                        </label>
+                                        <input type="range" id="lipEnhance" min="0" max="100" value="40" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Wrinkle Reduction -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Wrinkle Reduction</span>
+                                            <span id="wrinkleValue" class="text-purple-400">30</span>
+                                        </label>
+                                        <input type="range" id="wrinkleReduction" min="0" max="100" value="30" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Acne Removal -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Blemish Removal</span>
+                                            <span id="blemishValue" class="text-purple-400">40</span>
+                                        </label>
+                                        <input type="range" id="blemishRemoval" min="0" max="100" value="40" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- POSE ADJUSTMENT SECTION -->
+                            <div class="bg-gray-700 rounded-lg p-6">
+                                <h4 class="text-lg font-semibold mb-6 flex items-center space-x-2">
+                                    <i data-feather="move" class="w-5 h-5 text-green-400"></i>
+                                    <span>Pose Adjustment</span>
+                                </h4>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <!-- Rotation -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Rotation</span>
+                                            <span id="rotationValue" class="text-purple-400">0°</span>
+                                        </label>
+                                        <input type="range" id="rotation" min="-45" max="45" value="0" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                        <div class="text-xs text-gray-400 grid grid-cols-3 gap-2 mt-2">
+                                            <span class="text-left">Left</span>
+                                            <span class="text-center">Straight</span>
+                                            <span class="text-right">Right</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Horizontal Flip -->
+                                    <div class="flex items-center justify-center">
+                                        <button onclick="toggleMirror()" id="mirrorBtn" class="w-full bg-gray-600 hover:bg-gray-500 text-white py-2 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2">
+                                            <i data-feather="mirror" class="w-5 h-5"></i>
+                                            <span>Mirror / Flip</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Lean Left/Right -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Body Lean</span>
+                                            <span id="leanValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="bodyLean" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Perspective -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Perspective</span>
+                                            <span id="perspectiveValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="perspective" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ADVANCED FILTERS SECTION -->
+                            <div class="bg-gray-700 rounded-lg p-6">
+                                <h4 class="text-lg font-semibold mb-6 flex items-center space-x-2">
+                                    <i data-feather="layers" class="w-5 h-5 text-orange-400"></i>
+                                    <span>Advanced Filters</span>
+                                </h4>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <!-- Contrast -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Contrast</span>
+                                            <span id="contrastValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="contrast" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Saturation -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Saturation</span>
+                                            <span id="saturationValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="saturation" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Vibrance -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Vibrance</span>
+                                            <span id="vibranceValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="vibrance" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- HDR Effect -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>HDR Effect</span>
+                                            <span id="hdrValue" class="text-purple-400">0</span>
+                                        </label>
+                                        <input type="range" id="hdrEffect" min="0" max="100" value="0" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Sharpness -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Sharpness</span>
+                                            <span id="sharpnessValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="sharpness" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+
+                                    <!-- Temperature -->
+                                    <div>
+                                        <label class="block text-sm font-medium mb-3 flex items-center space-x-2">
+                                            <span>Temperature (Cool/Warm)</span>
+                                            <span id="temperatureValue" class="text-purple-400">50</span>
+                                        </label>
+                                        <input type="range" id="temperature" min="0" max="100" value="50" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex space-x-4 pt-4">
+                                <button onclick="applyEnhancement()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2">
+                                    <i data-feather="check" class="w-5 h-5"></i>
+                                    <span>Apply All Changes</span>
+                                </button>
+                                <button onclick="resetEnhancement()" class="flex-1 bg-gray-600 hover:bg-gray-500 text-white py-3 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2">
+                                    <i data-feather="rotate-ccw" class="w-5 h-5"></i>
+                                    <span>Reset to Default</span>
+                                </button>
+                                <button onclick="applyPreset('default')" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2">
+                                    <i data-feather="eye" class="w-5 h-5"></i>
+                                    <span>Preview</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chat Edit Section -->
+            <section id="chat-section" class="section-content p-8 block">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Main Chat Canvas Grid -->
+                    <div class="grid grid-cols-3 gap-6">
+                        <!-- Left Panel: Original Image -->
+                        <div class="bg-gray-800 rounded-xl p-6 flex flex-col">
+                            <h4 class="text-lg font-semibold mb-4 flex items-center space-x-2">
+                                <i data-feather="image" class="w-5 h-5"></i>
+                                <span>Original</span>
+                            </h4>
+                            <div class="flex-1 bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden min-h-96">
+                                <img id="chatOriginalImage" class="hidden w-full h-full object-cover" src="" alt="Original" />
+                                <div id="chatOriginalPlaceholder" class="text-center text-gray-400">
+                                    <i data-feather="image" class="w-16 h-16 mx-auto mb-2 opacity-50"></i>
+                                    <p class="text-sm">Upload image to begin</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Center Panel: Processed Image -->
+                        <div class="bg-gray-800 rounded-xl p-6 flex flex-col">
+                            <h4 class="text-lg font-semibold mb-4 flex items-center space-x-2">
+                                <i data-feather="star" class="w-5 h-5"></i>
+                                <span>Enhanced</span>
+                            </h4>
+                            <div class="flex-1 bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden relative min-h-96">
+                                <img id="chatProcessedImage" class="hidden w-full h-full object-cover" src="" alt="Processed" />
+                                <div id="chatProcessedPlaceholder" class="text-center text-gray-400">
+                                    <i data-feather="star" class="w-16 h-16 mx-auto mb-2 opacity-50"></i>
+                                    <p class="text-sm">Enhanced image will appear here</p>
+                                </div>
+                                <div id="chatProcessingIndicator" class="hidden absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-lg">
+                                    <div class="text-center">
+                                        <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-purple-400 mx-auto mb-2"></div>
+                                        <p class="text-white">Processing...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="chatDownloadBtn" onclick="downloadChatResult()" disabled 
+                                    class="mt-4 w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-600 text-white py-2 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2">
+                                <i data-feather="download" class="w-5 h-5"></i>
+                                <span>Download</span>
+                            </button>
+                        </div>
+
+                        <!-- Right Panel: Chat Editor -->
+                        <div class="bg-gray-800 rounded-xl p-6 flex flex-col">
+                            <h4 class="text-lg font-semibold mb-4">AI Chat Editor</h4>
+                            
+                            <!-- Chat Messages -->
+                            <div id="chatMessages" class="flex-1 space-y-3 mb-6 overflow-y-auto p-4 bg-gray-700 rounded-lg">
+                                <div class="text-center text-gray-400 py-4">
+                                    <p class="text-sm">👋 Hi! Describe what you'd like to change</p>
+                                    <p class="text-xs mt-2 text-gray-500">Examples: "brighten", "enhance", "vivid", "smooth"</p>
+                                </div>
+                            </div>
+
+                            <!-- Input Area -->
+                            <div class="flex flex-col space-y-3">
+                                <textarea id="chatInput" placeholder="Describe your desired edits..." 
+                                          class="flex-1 min-h-24 bg-gray-700 text-white px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none" onkeypress="handleChatKeypress(event)"></textarea>
+                                <button onclick="sendChatMessage()" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg font-semibold transition-colors flex items-center justify-center space-x-2">
+                                    <i data-feather="zap" class="w-5 h-5"></i>
+                                    <span>Generate</span>
+                                </button>
+                            </div>
+                            
+                            <p class="text-xs text-gray-400 mt-3 text-center">💡 Natural language processing powered by AI</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gallery Section -->
+            <section id="gallery-section" class="section-content p-8 block">
+                <div class="max-w-5xl mx-auto">
+                    <h3 class="text-xl font-semibold mb-8">Processed Images</h3>
+                    <div id="galleryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="bg-gray-800 rounded-xl p-6 text-center text-gray-400">
+                            <i data-feather="inbox" class="w-12 h-12 mx-auto mb-2 opacity-50"></i>
+                            <p>No processed images yet</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Scripts -->
+    <script src="Components/navbar.js"></script>
+    <script src="Components/footer.js"></script>
+    <script>
+        feather.replace();
+
+        // Section switching - disabled for single-page layout
+        function switchSection(sectionName) {
+            // All sections now visible at once
+            return;
+        }
+
+        // File Upload Handler
+        async function handleFileUpload() {
+            const file = document.getElementById('imageUpload').files[0];
+            if (!file) return;
+            
+            // Show local preview immediately
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('originalImage').src = e.target.result;
+                document.getElementById('originalImage').classList.remove('hidden');
+                document.getElementById('originalPlaceholder').classList.add('hidden');
+                document.getElementById('statusText').textContent = 'âœ“ Image loaded';
+            };
+            reader.readAsDataURL(file);
+            
+            // Upload to server
+            try {
+                if (window.bodyAlchemyApp && window.bodyAlchemyApp.uploadHandler) {
+                    const result = await window.bodyAlchemyApp.uploadHandler.uploadImage(file);
+                    if (result.success) {
+                        // Store file for later use in enhancements
+                        window.bodyAlchemyApp.currentFile = file;
+                        window.bodyAlchemyApp.currentUpload = result;
+                        if (window.bodyAlchemyApp.saveToLocalStorage) {
+                            window.bodyAlchemyApp.saveToLocalStorage();
+                        }
+                        document.getElementById('statusText').textContent = 'Image uploaded successfully';
+                    } else {
+                        document.getElementById('statusText').textContent = 'Error uploading image';
+                    }
+                } else {
+                    console.error('BodyAlchemy app not initialized');
+                    document.getElementById('statusText').textContent = 'Error: App not ready';
+                }
+            } catch (error) {
+                console.error('Upload failed:', error);
+                document.getElementById('statusText').textContent = 'Error uploading image';
+            }
+            
+            // Sync image to chat section after load
+            setTimeout(() => {
+                if (window.chatEnhancer && window.chatEnhancer.preview) {
+                    window.chatEnhancer.preview();
+                }
+            }, 50);
+        }
+
+        // Enhancement Controls
+        document.getElementById('')?.addEventListener('input', function() {
+            document.getElementById('breastValue').textContent = this.value;
+        });
+        document.getElementById('')?.addEventListener('input', function() {
+            document.getElementById('hipValue').textContent = this.value;
+        });
+        document.getElementById('')?.addEventListener('input', function() {
+            document.getElementById('muscleValue').textContent = this.value;
+        });
+        document.getElementById('')?.addEventListener('input', function() {
+            document.getElementById('smoothingValue').textContent = this.value;
+        });
+        document.getElementById('')?.addEventListener('input', function() {
+            document.getElementById('contrastValue').textContent = this.value;
+        });
+
+        async function applyEnhancement() {
+            const file = document.getElementById('imageUpload').files[0];
+            if (!file) {
+                alert('Please upload an image first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('breastSize', document.getElementById('breastSize')?.value || 50);
+            formData.append('hipWidth', document.getElementById('hipWidth')?.value || 50);
+            formData.append('waistSize', document.getElementById('waistSize')?.value || 50);
+            formData.append('thighsSize', document.getElementById('thighsSize')?.value || 50);
+            formData.append('armsSize', document.getElementById('armsSize')?.value || 50);
+            formData.append('endowmentSize', document.getElementById('endowmentSize')?.value || 50);
+            formData.append('bodyScale', document.getElementById('bodyScale')?.value || 50);
+            formData.append('genderTransform', document.getElementById('genderTransform')?.value || 50);
+            formData.append('skinSmoothing', document.getElementById('skinSmoothing')?.value || 30);
+            formData.append('skinBrightness', document.getElementById('skinBrightness')?.value || 50);
+            formData.append('eyeEnhance', document.getElementById('eyeEnhance')?.value || 40);
+            formData.append('lipEnhance', document.getElementById('lipEnhance')?.value || 40);
+            formData.append('wrinkleReduction', document.getElementById('wrinkleReduction')?.value || 30);
+            formData.append('blemishRemoval', document.getElementById('blemishRemoval')?.value || 40);
+            formData.append('rotation', document.getElementById('rotation')?.value || 0);
+            formData.append('bodyLean', document.getElementById('bodyLean')?.value || 50);
+
+            try {
+                const response = await fetch('/api/enhance', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const processedImg = document.querySelector('.grid .bg-gray-700:last-child');
+                    if (processedImg) {
+                        processedImg.innerHTML = `<img src="${data.processedPath}" alt="Processed" class="w-full h-full object-cover rounded-lg">`;
+                    }
+                    document.getElementById('statusText').textContent = 'Enhancement applied!';
+                    addChatMessage('System', 'Enhancement applied successfully!', 'system');
+                } else {
+                    document.getElementById('statusText').textContent = 'Enhancement failed';
+                    addChatMessage('System', 'Enhancement failed: ' + (data.error || 'Unknown error'), 'system');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('statusText').textContent = 'Enhancement failed';
+                addChatMessage('System', 'Error: ' + error.message, 'system');
+            }
+        }
+
+        function resetEnhancement() {
+            document.getElementById('breastSize').value = 50;
+            document.getElementById('hipWidth').value = 50;
+            document.getElementById('muscleMass').value = 50;
+            document.getElementById('skinSmoothing').value = 30;
+            document.getElementById('contrast').value = 50;
+            
+            document.getElementById('breastValue').textContent = '50';
+            document.getElementById('hipValue').textContent = '50';
+            document.getElementById('muscleValue').textContent = '50';
+            document.getElementById('smoothingValue').textContent = '30';
+            document.getElementById('contrastValue').textContent = '50';
+
+            // NEW ENHANCEMENT CONTROLS - SIZE ENHANCEMENT
+            document.getElementById('waistSize').value = 50;
+            document.getElementById('waistValue').textContent = '50';
+            document.getElementById('thighsSize').value = 50;
+            document.getElementById('thighsValue').textContent = '50';
+            document.getElementById('armsSize').value = 50;
+            document.getElementById('armsValue').textContent = '50';
+            document.getElementById('bodyScale').value = 50;
+            document.getElementById('scaleValue').textContent = '50';
+
+            // GENDER TRANSFORMATION
+            document.getElementById('genderTransform').value = 50;
+            document.getElementById('genderValue').textContent = '50 (Balanced)';
+
+            // BEAUTIFY CONTROLS
+            document.getElementById('skinBrightness').value = 50;
+            document.getElementById('skinBrightnessValue').textContent = '50';
+            document.getElementById('eyeEnhance').value = 40;
+            document.getElementById('eyeValue').textContent = '40';
+            document.getElementById('lipEnhance').value = 40;
+            document.getElementById('lipValue').textContent = '40';
+            document.getElementById('wrinkleReduction').value = 30;
+            document.getElementById('wrinkleValue').textContent = '30';
+            document.getElementById('blemishRemoval').value = 40;
+            document.getElementById('blemishValue').textContent = '40';
+
+            // POSE ADJUSTMENT
+            document.getElementById('rotation').value = 0;
+            document.getElementById('rotationValue').textContent = '0°';
+            document.getElementById('bodyLean').value = 50;
+            document.getElementById('leanValue').textContent = '50';
+            document.getElementById('perspective').value = 50;
+            document.getElementById('perspectiveValue').textContent = '50';
+
+            // ADVANCED FILTERS
+            document.getElementById('saturation').value = 50;
+            document.getElementById('saturationValue').textContent = '50';
+            document.getElementById('vibrance').value = 50;
+            document.getElementById('vibranceValue').textContent = '50';
+            document.getElementById('hdrEffect').value = 0;
+            document.getElementById('hdrValue').textContent = '0';
+            document.getElementById('sharpness').value = 50;
+            document.getElementById('sharpnessValue').textContent = '50';
+            document.getElementById('temperature').value = 50;
+            document.getElementById('temperatureValue').textContent = '50';
+
+            isMirrored = false;
+            if(document.getElementById('mirrorBtn')) {
+                document.getElementById('mirrorBtn').classList.remove('bg-blue-600');
+                document.getElementById('mirrorBtn').classList.add('bg-gray-600');
+            }
+        }
+
+        // NEW EVENT LISTENERS FOR ALL SLIDERS
+        
+        // Size Enhancement
+        document.getElementById('waistSize')?.addEventListener('input', function() {
+            document.getElementById('waistValue').textContent = this.value;
+        });
+        document.getElementById('thighsSize')?.addEventListener('input', function() {
+            document.getElementById('thighsValue').textContent = this.value;
+        });
+        document.getElementById('armsSize')?.addEventListener('input', function() {
+            document.getElementById('armsValue').textContent = this.value;
+        });
+        document.getElementById('bodyScale')?.addEventListener('input', function() {
+            document.getElementById('scaleValue').textContent = this.value;
+        });
+
+        // Gender Transformation
+        document.getElementById('genderTransform')?.addEventListener('input', function() {
+            const value = parseInt(this.value);
+            let label = 'Balanced';
+            if (value < 35) label = 'Feminine';
+            else if (value > 65) label = 'Masculine';
+            document.getElementById('genderValue').textContent = value + ' (' + label + ')';
+        });
+
+        // Beautify
+        document.getElementById('skinBrightness')?.addEventListener('input', function() {
+            document.getElementById('skinBrightnessValue').textContent = this.value;
+        });
+        document.getElementById('eyeEnhance')?.addEventListener('input', function() {
+            document.getElementById('eyeValue').textContent = this.value;
+        });
+        document.getElementById('lipEnhance')?.addEventListener('input', function() {
+            document.getElementById('lipValue').textContent = this.value;
+        });
+        document.getElementById('wrinkleReduction')?.addEventListener('input', function() {
+            document.getElementById('wrinkleValue').textContent = this.value;
+        });
+        document.getElementById('blemishRemoval')?.addEventListener('input', function() {
+            document.getElementById('blemishValue').textContent = this.value;
+        });
+
+        // Pose Adjustment
+        document.getElementById('rotation')?.addEventListener('input', function() {
+            document.getElementById('rotationValue').textContent = this.value + '°';
+            applyRotation(this.value);
+        });
+        document.getElementById('bodyLean')?.addEventListener('input', function() {
+            document.getElementById('leanValue').textContent = this.value;
+        });
+        document.getElementById('perspective')?.addEventListener('input', function() {
+            document.getElementById('perspectiveValue').textContent = this.value;
+        });
+
+        // Advanced Filters
+        document.getElementById('saturation')?.addEventListener('input', function() {
+            document.getElementById('saturationValue').textContent = this.value;
+        });
+        document.getElementById('vibrance')?.addEventListener('input', function() {
+            document.getElementById('vibranceValue').textContent = this.value;
+        });
+        document.getElementById('hdrEffect')?.addEventListener('input', function() {
+            document.getElementById('hdrValue').textContent = this.value;
+        });
+        document.getElementById('sharpness')?.addEventListener('input', function() {
+            document.getElementById('sharpnessValue').textContent = this.value;
+        });
+        document.getElementById('temperature')?.addEventListener('input', function() {
+            document.getElementById('temperatureValue').textContent = this.value;
+        });
+
+        // Mirror state
+        let isMirrored = false;
+
+        function toggleMirror() {
+            isMirrored = !isMirrored;
+            const originalImage = document.getElementById('originalImage');
+            const processedImage = document.getElementById('processedImage');
+            const btn = document.getElementById('mirrorBtn');
+            
+            if (originalImage) {
+                originalImage.style.transform = isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+            }
+            if (processedImage) {
+                processedImage.style.transform = isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+            }
+            
+            if (btn) {
+                btn.classList.toggle('bg-blue-600');
+                btn.classList.toggle('bg-gray-600');
+            }
+        }
+
+        function applyRotation(angle) {
+            const originalImage = document.getElementById('originalImage');
+            const processedImage = document.getElementById('processedImage');
+            const transform = `rotate(${angle}deg) ${isMirrored ? 'scaleX(-1)' : ''}`;
+            
+            if (originalImage) {
+                originalImage.style.transform = transform;
+            }
+            if (processedImage) {
+                processedImage.style.transform = transform;
+            }
+        }
+
+        function applyPreset(presetName) {
+            const presets = {
+                default: {
+                    breast: 50, hip: 50, waist: 50, thighs: 50, arms: 50, scale: 50,
+                    gender: 50,
+                    skinBright: 50, eye: 40, lip: 40, wrinkle: 30, blemish: 40, smooth: 30,
+                    contrast: 50, saturate: 50, vibrance: 50, hdr: 0, sharp: 50, temp: 50
+                },
+                glamour: {
+                    breast: 65, hip: 60, waist: 35, thighs: 55, arms: 45, scale: 50,
+                    gender: 35,
+                    skinBright: 65, eye: 70, lip: 70, wrinkle: 60, blemish: 70, smooth: 60,
+                    contrast: 65, saturate: 75, vibrance: 60, hdr: 30, sharp: 60, temp: 60
+                },
+                athletic: {
+                    breast: 40, hip: 45, waist: 30, thighs: 75, arms: 80, scale: 50,
+                    gender: 70,
+                    skinBright: 55, eye: 50, lip: 30, wrinkle: 40, blemish: 50, smooth: 30,
+                    contrast: 75, saturate: 65, vibrance: 55, hdr: 0, sharp: 80, temp: 40
+                },
+                natural: {
+                    breast: 50, hip: 50, waist: 50, thighs: 50, arms: 50, scale: 50,
+                    gender: 50,
+                    skinBright: 50, eye: 30, lip: 25, wrinkle: 20, blemish: 30, smooth: 20,
+                    contrast: 50, saturate: 50, vibrance: 45, hdr: 0, sharp: 50, temp: 50
+                }
+            };
+            
+            const p = presets[presetName] || presets.default;
+            
+            // Apply all values
+            document.getElementById('breastSize').value = p.breast;
+            document.getElementById('breastValue').textContent = p.breast;
+            document.getElementById('hipWidth').value = p.hip;
+            document.getElementById('hipValue').textContent = p.hip;
+            document.getElementById('waistSize').value = p.waist;
+            document.getElementById('waistValue').textContent = p.waist;
+            document.getElementById('thighsSize').value = p.thighs;
+            document.getElementById('thighsValue').textContent = p.thighs;
+            document.getElementById('armsSize').value = p.arms;
+            document.getElementById('armsValue').textContent = p.arms;
+            document.getElementById('bodyScale').value = p.scale;
+            document.getElementById('scaleValue').textContent = p.scale;
+            
+            document.getElementById('genderTransform').value = p.gender;
+            let genderLabel = p.gender < 35 ? 'Feminine' : p.gender > 65 ? 'Masculine' : 'Balanced';
+            document.getElementById('genderValue').textContent = p.gender + ' (' + genderLabel + ')';
+            
+            document.getElementById('skinBrightness').value = p.skinBright;
+            document.getElementById('skinBrightnessValue').textContent = p.skinBright;
+            document.getElementById('eyeEnhance').value = p.eye;
+            document.getElementById('eyeValue').textContent = p.eye;
+            document.getElementById('lipEnhance').value = p.lip;
+            document.getElementById('lipValue').textContent = p.lip;
+            document.getElementById('wrinkleReduction').value = p.wrinkle;
+            document.getElementById('wrinkleValue').textContent = p.wrinkle;
+            document.getElementById('blemishRemoval').value = p.blemish;
+            document.getElementById('blemishValue').textContent = p.blemish;
+            document.getElementById('skinSmoothing').value = p.smooth;
+            document.getElementById('smoothingValue').textContent = p.smooth;
+            
+            document.getElementById('contrast').value = p.contrast;
+            document.getElementById('contrastValue').textContent = p.contrast;
+            document.getElementById('saturation').value = p.saturate;
+            document.getElementById('saturationValue').textContent = p.saturate;
+            document.getElementById('vibrance').value = p.vibrance;
+            document.getElementById('vibranceValue').textContent = p.vibrance;
+            document.getElementById('hdrEffect').value = p.hdr;
+            document.getElementById('hdrValue').textContent = p.hdr;
+            document.getElementById('sharpness').value = p.sharp;
+            document.getElementById('sharpnessValue').textContent = p.sharp;
+            document.getElementById('temperature').value = p.temp;
+            document.getElementById('temperatureValue').textContent = p.temp;
+        }
+
+        // Chat functionality
+        function addChatMessage(sender, text, type = 'message') {
+            const messagesDiv = document.getElementById('chatMessages');
+            if (messagesDiv.children[0]?.textContent.includes('Hi! I\'m your AI')) {
+                messagesDiv.innerHTML = '';
+            }
+            
+            const messageEl = document.createElement('div');
+            messageEl.className = `p-3 rounded-lg ${
+                type === 'system' ? 'bg-purple-900 bg-opacity-50' :
+                sender === 'You' ? 'bg-purple-700 ml-auto max-w-xs' : 'bg-gray-600 max-w-xs'
+            }`;
+            messageEl.innerHTML = `<strong>${sender}:</strong> ${text}`;
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function handleChatKeypress(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addChatMessage('You', message);
+            input.value = '';
+
+            const file = document.getElementById('imageUpload').files[0];
+            if (!file) {
+                addChatMessage('AI', 'ðŸ“ Please upload an image first', 'ai');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('description', message);
+
+            try {
+                const response = await fetch('/api/chat-edit', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                if (data.success) {
+                    addChatMessage('AI', `âœ“ Applied: "${message}" - Image processed!`, 'ai');
+                    document.getElementById('statusText').textContent = 'âœ“ Chat edit applied';
+                } else {
+                    addChatMessage('AI', 'Sorry, something went wrong. Try again!', 'ai');
+                }
+            } catch (error) {
+                addChatMessage('AI', 'Error processing your request', 'ai');
+                console.error('Error:', error);
+            }
+        }
+
+        // ===== UNDO/REDO HISTORY MANAGEMENT =====
+        const historyManager = {
+            states: [],
+            currentIndex: -1,
+            maxSize: 50,
+
+            saveState(description) {
+                // Remove any states after current index
+                this.states = this.states.slice(0, this.currentIndex + 1);
+
+                const state = {
+                    description: description,
+                    timestamp: new Date().toLocaleTimeString(),
+                    sliderValues: {}
+                };
+
+                document.querySelectorAll('input[type="range"]').forEach(slider => {
+                    state.sliderValues[slider.id] = slider.value;
+                });
+
+                this.states.push(state);
+                this.currentIndex++;
+
+                if (this.states.length > this.maxSize) {
+                    this.states.shift();
+                    this.currentIndex--;
+                }
+
+                this.updateUI();
+                this.updateButtons();
+            },
+
+            undo() {
+                if (this.currentIndex > 0) {
+                    this.currentIndex--;
+                    this.restoreState(this.states[this.currentIndex]);
+                    showHistoryNotification('Undo applied');
+                }
+            },
+
+            redo() {
+                if (this.currentIndex < this.states.length - 1) {
+                    this.currentIndex++;
+                    this.restoreState(this.states[this.currentIndex]);
+                    showHistoryNotification('Redo applied');
+                }
+            },
+
+            restoreState(state) {
+                Object.entries(state.sliderValues).forEach(([sliderId, value]) => {
+                    const slider = document.getElementById(sliderId);
+                    if (slider) {
+                        slider.value = value;
+                        const valueSpan = slider.parentElement?.querySelector('[id$="Value"]');
+                        if (valueSpan) {
+                            valueSpan.textContent = value;
+                        }
+                    }
+                });
+                this.updateButtons();
+            },
+
+            jumpToState(index) {
+                if (index >= 0 && index < this.states.length) {
+                    this.currentIndex = index;
+                    this.restoreState(this.states[index]);
+                    this.updateUI();
+                    showHistoryNotification(`Jumped to: ${this.states[index].description}`);
+                }
+            },
+
+            updateButtons() {
+                const undoBtn = document.getElementById('undoBtn');
+                const redoBtn = document.getElementById('redoBtn');
+
+                if (undoBtn) undoBtn.disabled = this.currentIndex <= 0;
+                if (redoBtn) redoBtn.disabled = this.currentIndex >= this.states.length - 1;
+            },
+
+            updateUI() {
+                const historyList = document.getElementById('historyList');
+                if (!historyList) return;
+
+                if (this.states.length === 0) {
+                    historyList.innerHTML = '<div class="px-3 py-2 text-gray-400">No history yet</div>';
+                    return;
+                }
+
+                let html = '';
+                this.states.forEach((state, index) => {
+                    const isActive = index === this.currentIndex;
+                    html += `
+                        <div class="px-3 py-2 hover:bg-gray-600 cursor-pointer transition-colors ${isActive ? 'bg-purple-700 bg-opacity-50' : ''}" onclick="historyJumpToState(${index})">
+                            <div class="text-xs text-gray-300 font-semibold">${state.description}</div>
+                            <div class="text-xs text-gray-500">${state.timestamp}</div>
+                            ${isActive ? '<div class="text-xs text-purple-400 mt-1">← Current</div>' : ''}
+                        </div>
+                        <div class="border-t border-gray-600"></div>
+                    `;
+                });
+
+                historyList.innerHTML = html;
+            }
+        };
+
+        // Global functions for onclick handlers
+        function undoAction() {
+            historyManager.undo();
+        }
+
+        function redoAction() {
+            historyManager.redo();
+        }
+
+        function toggleHistoryDropdown() {
+            const historyDropdown = document.getElementById('historyDropdown');
+            if (historyDropdown) {
+                historyDropdown.classList.toggle('hidden');
+            }
+        }
+
+        function historyJumpToState(index) {
+            historyManager.jumpToState(index);
+            toggleHistoryDropdown();
+        }
+
+        function showHistoryNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 bg-blue-600 text-white text-sm';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 2000);
+        }
+
+        // Setup keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+                e.preventDefault();
+                historyManager.undo();
+            }
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.shiftKey && e.key === 'Z'))) {
+                e.preventDefault();
+                historyManager.redo();
+            }
+        });
+
+        // Close history dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const historyBtn = document.getElementById('historyBtn');
+            const historyDropdown = document.getElementById('historyDropdown');
+            if (historyBtn && historyDropdown && !historyBtn.contains(e.target) && !historyDropdown.contains(e.target)) {
+                historyDropdown.classList.add('hidden');
+            }
+        });
+
+        // ===== INPAINTING FUNCTIONALITY =====
+        const inpaintManager = {
+            canvas: null,
+            ctx: null,
+            isDrawing: false,
+            isActive: false,
+            brushSize: 20,
+            brushMode: 'brush',
+            strokes: [],
+            currentStroke: [],
+
+            init() {
+                this.canvas = document.getElementById('inpaintCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                // Setup brush size slider
+                const brushSizeSlider = document.getElementById('brushSize');
+                if (brushSizeSlider) {
+                    brushSizeSlider.addEventListener('input', (e) => {
+                        this.brushSize = e.target.value;
+                        document.getElementById('brushSizeDisplay').textContent = this.brushSize + 'px';
+                    });
+                }
+
+                // Setup brush mode selector
+                const brushModeSelect = document.getElementById('brushMode');
+                if (brushModeSelect) {
+                    brushModeSelect.addEventListener('change', (e) => {
+                        this.brushMode = e.target.value;
+                    });
+                }
+
+                // Canvas event listeners
+                this.canvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.canvas.addEventListener('mousemove', (e) => this.draw(e));
+                this.canvas.addEventListener('mouseup', () => this.stopDrawing());
+                this.canvas.addEventListener('mouseout', () => this.stopDrawing());
+            },
+
+            startDrawing(e) {
+                if (!this.isActive) return;
+                this.isDrawing = true;
+                this.currentStroke = [];
+                this.draw(e);
+            },
+
+            draw(e) {
+                if (!this.isDrawing || !this.isActive) return;
+
+                const rect = this.canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                this.currentStroke.push({ x, y });
+
+                if (this.brushMode === 'brush') {
+                    this.ctx.fillStyle = 'rgba(100, 200, 255, 0.5)';
+                } else {
+                    this.ctx.clearRect(x - this.brushSize / 2, y - this.brushSize / 2, this.brushSize, this.brushSize);
+                    return;
+                }
+
+                this.ctx.beginPath();
+                this.ctx.arc(x, y, this.brushSize / 2, 0, Math.PI * 2);
+                this.ctx.fill();
+            },
+
+            stopDrawing() {
+                if (this.isDrawing && this.currentStroke.length > 0) {
+                    this.strokes.push({
+                        points: [...this.currentStroke],
+                        mode: this.brushMode,
+                        size: this.brushSize
+                    });
+                    document.getElementById('undoInpaintBtn').disabled = this.strokes.length === 0;
+                }
+                this.isDrawing = false;
+            },
+
+            toggle() {
+                this.isActive = !this.isActive;
+                this.canvas.style.display = this.isActive ? 'block' : 'none';
+                
+                const enableBtn = document.getElementById('enableInpaintBtn');
+                const clearBtn = document.getElementById('clearInpaintBtn');
+                const undoBtn = document.getElementById('undoInpaintBtn');
+                
+                if (this.isActive) {
+                    enableBtn.textContent = 'Disable Paint Mode';
+                    enableBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    enableBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                    clearBtn.disabled = false;
+                } else {
+                    enableBtn.textContent = 'Enable Paint Mode';
+                    enableBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+                    enableBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+                    clearBtn.disabled = true;
+                    undoBtn.disabled = true;
+                }
+            },
+
+            clear() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.strokes = [];
+                this.currentStroke = [];
+                document.getElementById('undoInpaintBtn').disabled = true;
+            },
+
+            undo() {
+                if (this.strokes.length > 0) {
+                    this.strokes.pop();
+                    this.redrawCanvas();
+                    document.getElementById('undoInpaintBtn').disabled = this.strokes.length === 0;
+                }
+            },
+
+            redrawCanvas() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.strokes.forEach(stroke => {
+                    if (stroke.mode === 'brush') {
+                        this.ctx.fillStyle = 'rgba(100, 200, 255, 0.5)';
+                        stroke.points.forEach(point => {
+                            this.ctx.beginPath();
+                            this.ctx.arc(point.x, point.y, stroke.size / 2, 0, Math.PI * 2);
+                            this.ctx.fill();
+                        });
+                    }
+                });
+            },
+
+            getMask() {
+                return this.canvas.toDataURL();
+            },
+
+            setupCanvasSize() {
+                const img = document.getElementById('processedImage');
+                if (img && img.offsetHeight > 0) {
+                    this.canvas.width = img.offsetWidth;
+                    this.canvas.height = img.offsetHeight;
+                }
+            }
+        };
+
+        // Initialize inpaint manager
+        function toggleInpaintMode() {
+            inpaintManager.toggle();
+            if (inpaintManager.isActive) {
+                inpaintManager.setupCanvasSize();
+            }
+        }
+
+        function clearInpaintCanvas() {
+            inpaintManager.clear();
+        }
+
+        function undoInpaintStroke() {
+            inpaintManager.undo();
+        }
+
+                // Initialize global upload handler
+        if (window.ImageUploadHandler && !window.uploadHandler) {
+            window.uploadHandler = new ImageUploadHandler();
+        }
+
+        // Initialize history tracking for sliders
+        window.addEventListener('load', () => {
+            // Replace feather icons
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+            
+            // Initialize inpainting
+            inpaintManager.init();
+            
+            const sliders = document.querySelectorAll('input[type="range"]');
+            sliders.forEach(slider => {
+                slider.addEventListener('change', (e) => {
+                    const sliderId = e.target.id || 'slider';
+                    const value = e.target.value;
+                    historyManager.saveState(`${sliderId} adjusted to ${value}`);
+                });
+            });
+            // Save initial state
+            historyManager.saveState('Initial State');
+        });
+    </script>
+        <!-- Load scripts in correct order -->
+    <script src="upload.js"></script>
+    <script src="script.js"></script>
+    <script src="chat-enhanced.js"></script>
+</body>
+</html>
+
